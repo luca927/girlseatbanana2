@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import ProductCard from './ProductCard'; // Assicurati che l'export in ProductCard sia "default"
+import ProductCard from './productCard'; // Assicurati che l'export in ProductCard sia "default"
 
 const ProductCarousel = ({ products, title, onAddToCart }) => {
   const carouselRef = useRef(null);

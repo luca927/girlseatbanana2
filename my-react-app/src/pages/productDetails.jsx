@@ -13,36 +13,59 @@ const ProductDetail = ({ onAddToCart }) => {
       .then(data => setProduct(data));
   }, [id]);
 
-  if (!product) return <div style={{ padding: '100px', textAlign: 'center', fontWeight: '900' }}>LOADING...</div>;
+  if (!product) return <div style={{ padding: '100px', textAlign: 'center', fontWeight: '400' }}>LOADING...</div>;
 
-  // Definiamo se il prodotto ha bisogno di taglie basandoci sulla categoria
-  const isAccessory = product.category === 'Borse' || product.category === 'Accessori';
+  // --- LOGICA TAGLIE DAL DATABASE ---
+  // Trasformiamo la stringa "S,M,L" in un array ['S', 'M', 'L']
+  const sizes = product.sizes ? product.sizes.split(',') : [];
+  const hasSizes = sizes.length > 0;
+
+  // --- LOGICA CATEGORIE PER IL TESTO ---
+  const name = product.name?.toLowerCase() || '';
+  const description = product.description?.toLowerCase() || '';
+  const category = product.category?.toLowerCase() || '';
+  const fullText = `${name} ${description} ${category}`;
+
+  const isShoes = fullText.includes('scarpe') || fullText.includes('shoes');
+  const isAccessory = fullText.includes('borsa') || fullText.includes('bag') || fullText.includes('accessori');
+
+  // Controllo Stock
+  const isSoldOut = product.stock === 0 || product.stock === "0";
 
   return (
     <div style={{ 
       display: 'flex', 
       flexWrap: 'wrap', 
       minHeight: '100vh', 
-      backgroundColor: '#aa3bff',
+      backgroundColor: '#dcd0ff', // Il tuo sfondo lilla mantenuto
       paddingTop: '80px',
       paddingLeft: '5%', 
-      paddingRight: '5%', 
+      paddingRight: '5%',
+      filter: isSoldOut ? 'grayscale(0.5)' : 'none'
     }}>
       
       {/* COLONNA SINISTRA: Immagine */}
       <div style={{ 
         flex: '1 1 500px', 
         maxWidth: '550px', 
-        border: '3px solid #000',
-        height: 'fit-content' 
+        border: '1px solid #000', 
+        height: 'fit-content',
+        position: 'relative',
+        backgroundColor: '#fff'
       }}>
+        {isSoldOut && (
+          <div style={{
+            position: 'absolute', top: '20px', left: '20px',
+            backgroundColor: '#000', color: '#fff', padding: '5px 15px',
+            fontWeight: '400', textTransform: 'uppercase', zIndex: 2
+          }}>
+            Sold Out
+          </div>
+        )}
         <img 
           src={product.image_url || "/foto_abito.png"} 
           alt={product.name} 
-          onError={(e) => {
-            e.target.src = "/foto_abito.png";
-          }}
-          style={{ width: '100%', height: '500px', objectFit: 'cover', display: 'block' }} 
+          style={{ width: '100%', height: 'auto', display: 'block', opacity: isSoldOut ? 0.6 : 1 }} 
         />
       </div>
 
@@ -54,44 +77,42 @@ const ProductDetail = ({ onAddToCart }) => {
         flexDirection: 'column', 
         gap: '20px'
       }}>
-        <nav style={{ fontSize: '0.8rem', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '10px' }}>
+        <nav style={{ fontSize: '0.7rem', fontWeight: '400', textTransform: 'uppercase', letterSpacing: '1px' }}>
           Home / {product.category} / {product.name}
         </nav>
 
-        <h1 style={{ 
-          fontSize: '3.5rem', 
-          fontWeight: '900', 
-          textTransform: 'uppercase', 
-          lineHeight: '0.9',
-          margin: 0 
-        }}>
+        <h1 style={{ fontSize: '2.5rem', fontWeight: '400', textTransform: 'uppercase', margin: 0 }}>
           {product.name}
         </h1>
 
-        <p style={{ fontSize: '2rem', fontWeight: '900', color: '#000' }}>
+        <p style={{ fontSize: '1.2rem', fontWeight: '300' }}>
           {product.price}€
         </p>
 
-        <p style={{ lineHeight: '1.6', fontSize: '1.1rem', fontWeight: '500' }}>
-          {product.description || "Un capo iconico della nostra collezione, realizzato con materiali eco-friendly e un design che non passa inosservato."}
+        <p style={{ lineHeight: '1.6', fontSize: '0.9rem', fontWeight: '300', color: '#333' }}>
+          {product.description}
         </p>
 
-        {/* SEZIONE TAGLIE: Scompare se è una Borsa o Accessorio */}
-        {!isAccessory && (
+        {/* SEZIONE TAGLIE: Appare solo se il campo 'sizes' nel DB non è vuoto */}
+        {hasSizes && (
           <div style={{ marginTop: '20px' }}>
-            <h4 style={{ fontWeight: '900', textTransform: 'uppercase' }}>Select Size</h4>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-              {['S', 'M', 'L', 'XL'].map((size) => (
+            <h4 style={{ fontWeight: '400', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '10px' }}>
+              Select {isShoes ? 'Shoe Size' : 'Size'}
+            </h4>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {sizes.map((size) => (
                 <button
                   key={size}
+                  disabled={isSoldOut}
                   onClick={() => setSelectedSize(size)}
                   style={{
-                    padding: '10px 20px',
-                    border: '2px solid #000',
+                    padding: '8px 16px',
+                    border: '1px solid #000',
                     backgroundColor: selectedSize === size ? '#000' : '#fff',
                     color: selectedSize === size ? '#fff' : '#000',
-                    fontWeight: 'bold',
-                    cursor: 'pointer',
+                    fontWeight: '400',
+                    fontSize: '0.8rem',
+                    cursor: isSoldOut ? 'not-allowed' : 'pointer',
                     transition: 'all 0.2s'
                   }}
                 >
@@ -102,49 +123,47 @@ const ProductDetail = ({ onAddToCart }) => {
           </div>
         )}
 
-        {/* BOTTONE AGGIUNGI AL CARRELLO INTELLIGENTE */}
+        {/* BOTTONE AGGIUNGI AL CARRELLO */}
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+          whileHover={!isSoldOut && (isAccessory || selectedSize || !hasSizes) ? { backgroundColor: '#000', color: '#fff' } : {}}
           onClick={() => {
-            // Se serve la taglia ma non è selezionata, blocchiamo
-            if (!isAccessory && !selectedSize) {
-              alert("Per favore, seleziona una taglia!");
+            if (isSoldOut) return;
+            // Se ci sono taglie ma non ne ha scelta una, blocca
+            if (hasSizes && !selectedSize) {
+              alert("Please select a size!");
               return;
             }
-
-            // Inviamo al carrello: taglia scelta per i vestiti, "Unica" per borse/accessori
             onAddToCart({ 
               ...product, 
-              size: !isAccessory ? selectedSize : 'Unica' 
+              size: hasSizes ? selectedSize : 'OS' 
             });
           }}
           style={{
             marginTop: '20px',
-            // Giallo se è borsa (sempre pronta) o se la taglia è scelta
-            backgroundColor: (isAccessory || selectedSize) ? 'yellow' : '#eee', 
-            color: '#000',
-            border: '3px solid #000',
-            padding: '12px 24px',
-            width: 'fit-content',
-            fontSize: '1.1rem',
-            fontWeight: '900',
+            backgroundColor: isSoldOut ? '#ccc' : (selectedSize || !hasSizes ? '#000' : '#fff'), 
+            color: isSoldOut ? '#999' : (selectedSize || !hasSizes ? '#fff' : '#000'),
+            border: '1px solid #000',
+            padding: '12px 40px',
+            width: '100%',
+            fontSize: '0.8rem',
+            fontWeight: '400',
             textTransform: 'uppercase',
-            cursor: (isAccessory || selectedSize) ? 'pointer' : 'not-allowed',
-            boxShadow: (isAccessory || selectedSize) ? '5px 5px 0px #000' : 'none'
+            letterSpacing: '2px',
+            cursor: isSoldOut ? 'not-allowed' : 'pointer',
           }}
         >
-          {(isAccessory || selectedSize) ? 'Add to Bag' : 'Select a size'}
+          {isSoldOut ? 'Sold Out' : (hasSizes && !selectedSize ? 'Select a size' : 'Add to Bag')}
         </motion.button>
 
-        <div style={{ marginTop: '40px', borderTop: '2px solid #eee', paddingTop: '20px' }}>
-          <details style={{ cursor: 'pointer', fontWeight: 'bold', marginBottom: '10px' }}>
-            <summary>SHIPPING INFO</summary>
-            <p style={{ fontWeight: 'normal', paddingTop: '10px' }}>Consegna gratuita in 3-5 giorni lavorativi per ordini sopra i 100€.</p>
+        {/* INFO EXTRA */}
+        <div style={{ marginTop: '40px', borderTop: '1px solid #000', paddingTop: '20px' }}>
+          <details style={{ cursor: 'pointer', fontSize: '0.8rem', marginBottom: '10px' }}>
+            <summary style={{ fontWeight: '400' }}>SHIPPING INFO</summary>
+            <p style={{ padding: '10px 0' }}>Consegna gratuita per ordini sopra i 100€.</p>
           </details>
-          <details style={{ cursor: 'pointer', fontWeight: 'bold' }}>
-            <summary>FABRIC & CARE</summary>
-            <p style={{ fontWeight: 'normal', paddingTop: '10px' }}>100% Organic Cotton. Lavare a rovescio a 30°C.</p>
+          <details style={{ cursor: 'pointer', fontSize: '0.8rem' }}>
+            <summary style={{ fontWeight: '400' }}>FABRIC & CARE</summary>
+            <p style={{ padding: '10px 0' }}>Lavare a freddo per preservare i colori.</p>
           </details>
         </div>  
       </div>

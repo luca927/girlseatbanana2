@@ -16,7 +16,8 @@ class ProductController extends Controller
         'category' => 'required',
         'description' => 'nullable',
         'image_url' => 'nullable',
-        'stock' => 'nullable|integer'
+        'stock' => 'nullable|integer',
+        'sizes' => 'nullable|string'
     ]);
 
     // 2. Creazione (UNA SOLA VOLTA)
@@ -41,7 +42,7 @@ class ProductController extends Controller
     }
 
     public function show($id) {
-        return Product::findOrFail($id);
+        $product = Product::findOrFail($id);
 
         return response()->json($product);
     }

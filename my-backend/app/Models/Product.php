@@ -10,5 +10,5 @@ class Product extends Model
     protected $table = 'products'; 
 
     // Permettiamo a Laravel di scrivere in queste colonne
-    protected $fillable = ['name', 'description', 'price', 'category', 'image_url', 'stock'];
+    protected $fillable = ['name', 'description', 'price', 'category', 'image_url', 'stock', 'sizes'];
 }

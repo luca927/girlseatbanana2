@@ -4,7 +4,7 @@ import { Routes, Route } from 'react-router-dom';
 // Import di tutti i componenti
 import Navbar from './components/navbar';
 import ProductCarousel from './components/productCarousel';
-import ProductCard from './components/ProductCard';
+import ProductCard from './components/productCard';
 import MarketDetail from './pages/MarketDetail';
 import MarketCarousel from './components/MarketCarousel';
 import Admin from './pages/Admin'; 

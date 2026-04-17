@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import ProductCard from '../components/ProductCard';
+import ProductCard from '../components/productCard';
 
 const CategoryPage = ({ products, onAddToCart, onlyNew = false }) => {
   const { gender } = useParams();
