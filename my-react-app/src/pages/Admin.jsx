@@ -42,26 +42,50 @@ export default function Admin() {
 
     // --- LOGICA PRODOTTI ---
     const handleSubmit = async (e) => {
-        e.preventDefault();
-        const url = editingId 
-            ? `http://127.0.0.1:8000/api/products/${editingId}` 
-            : 'http://127.0.0.1:8000/api/products';
-        
-        const method = editingId ? 'PUT' : 'POST';
+    e.preventDefault();
+    
+    // 1. Invece di un oggetto semplice, usiamo FormData
+    const data = new FormData();
+    data.append('name', formData.name);
+    data.append('price', formData.price);
+    data.append('category', formData.category);
+    data.append('description', formData.description);
+    data.append('sizes', formData.sizes);
+    data.append('stock', formData.stock);
 
-        const response = await fetch(url, {
-            method: method,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(formData)
-        });
+    // 2. Aggiungiamo il file solo se è stato selezionato
+    if (formData.image_file) {
+        data.append('image', formData.image_file);
+    }
 
-        if (response.ok) {
-            alert(editingId ? "Prodotto modificato!" : "Prodotto aggiunto!");
-            setEditingId(null);
-            setFormData({ name: '', price: '', category: 'Donna', description: '', image_url: '', sizes: '', stock: 1 });
-            fetchData();
-        }
-    };
+    const url = editingId 
+        ? `http://127.0.0.1:8000/api/products/${editingId}` 
+        : 'http://127.0.0.1:8000/api/products';
+    
+    // ATTENZIONE: Per modificare (PUT) con i file, Laravel a volte fa i capricci.
+    // Il trucco professionale è usare POST e aggiungere un campo "_method"
+    const method = 'POST'; 
+    if (editingId) {
+        data.append('_method', 'PUT');
+    }
+
+    const response = await fetch(url, {
+        method: method,
+        // IMPORTANTE: Rimuovi 'Content-Type': 'application/json'! 
+        // Il browser lo imposterà da solo su 'multipart/form-data'
+        body: data 
+    });
+
+    if (response.ok) {
+        alert(editingId ? "Prodotto modificato!" : "Prodotto aggiunto!");
+        setEditingId(null);
+        // Reset del form incluso il campo file
+        setFormData({ name: '', price: '', category: 'Donna', description: '', image_url: '', sizes: '', stock: 1, image_file: null });
+        fetchData();
+    } else {
+        alert("Errore durante il salvataggio");
+    }
+};
 
     const deleteProduct = async (id) => {
         if (window.confirm("Eliminare questo prodotto definitivamente?")) {
@@ -214,8 +238,13 @@ export default function Admin() {
                             <label style={labelStyle}>Taglie (es: S,M,L o 38,39,40)</label>
                             <input type="text" value={formData.sizes} onChange={e => setFormData({...formData, sizes: e.target.value})} placeholder="S,M,L..." style={inputStyle} />
                             
-                            <label style={labelStyle}>URL Immagine</label>
-                            <input type="text" value={formData.image_url} onChange={e => setFormData({...formData, image_url: e.target.value})} style={inputStyle} />
+                            <label style={labelStyle}>Foto Prodotto (Carica dal PC)</label>
+                            <input 
+                                type="file" 
+                                onChange={e => setFormData({...formData, image_file: e.target.files[0]})} 
+                                style={inputStyle} 
+                                accept="image/*"
+                            />
                             
                             <label style={labelStyle}>Descrizione</label>
                             <textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} style={{...inputStyle, height: '80px'}} />

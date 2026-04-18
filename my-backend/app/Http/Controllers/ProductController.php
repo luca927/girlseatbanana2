@@ -9,29 +9,38 @@ class ProductController extends Controller
 {
     public function store(Request $request) 
 {
-    // 1. Validazione (opzionale ma consigliata per evitare il 500 se mancano dati)
-    $validated = $request->validate([
+    // 1. Validazione: aggiungiamo il controllo sul file 'image'
+    $request->validate([
         'name' => 'required',
         'price' => 'required|numeric',
         'category' => 'required',
-        'description' => 'nullable',
-        'image_url' => 'nullable',
-        'stock' => 'nullable|integer',
-        'sizes' => 'nullable|string'
+        'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // max 2MB
     ]);
 
-    // 2. Creazione (UNA SOLA VOLTA)
-    // Usiamo merge per assicurarci che stock abbia un valore se non arriva da React
+    // 2. Prepariamo i dati (escludendo l'immagine per ora)
     $data = $request->all();
+    
+    // Gestione stock di default
     if (!isset($data['stock'])) {
         $data['stock'] = 0; 
     }
 
+    // 3. GESTIONE FILE (Il cuore della modifica)
+    if ($request->hasFile('image')) {
+        // Salva il file nella cartella 'public/products' dentro lo storage
+        $path = $request->file('image')->store('products', 'public');
+        
+        // Trasformiamo il percorso interno in un URL raggiungibile dal browser
+        // Questo scriverà nel DB qualcosa tipo: http://127.0.0.1:8000/storage/products/nomefoto.jpg
+        $data['image_url'] = asset('storage/' . $path);
+    }
+
+    // 4. Creazione del prodotto con l'URL dell'immagine salvata
     $product = Product::create($data);
 
     return response()->json([
         "status" => "success", 
-        "message" => "Prodotto creato!",
+        "message" => "Prodotto creato con immagine!",
         "product" => $product
     ], 201);
 }
