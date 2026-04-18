@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // Stili riutilizzabili
 const inputStyle = { padding: '10px', border: '2px solid #000', fontSize: '16px', width: '100%', marginBottom: '10px', boxSizing: 'border-box' };
@@ -6,6 +7,7 @@ const submitBtnStyle = { padding: '12px', backgroundColor: '#28a745', color: '#f
 const labelStyle = { fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase', display: 'block', marginBottom: '5px' };
 
 export default function Admin() {
+    const navigate = useNavigate();
     const [products, setProducts] = useState([]);
     const [markets, setMarkets] = useState([]);
     const [adminMode, setAdminMode] = useState('product'); // 'product' o 'market'
@@ -69,6 +71,7 @@ export default function Admin() {
     };
 
     const startEditProduct = (p) => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         setEditingId(p.id);
         setAdminMode('product');
         setFormData({
@@ -113,6 +116,7 @@ export default function Admin() {
     };
 
     const startEditMarket = (m) => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         setEditingId(m.id);
         setAdminMode('market');
         setMarketData({ 
@@ -124,11 +128,44 @@ export default function Admin() {
         });
     };
 
+    const handleLogout = () => {
+        localStorage.removeItem('isAdmin'); // Cancella il "permesso"
+        navigate('/login'); // Torna al login
+    };
+
     return (
         <div style={{ padding: '40px', maxWidth: '1200px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-            <h1>Dashboard Admin</h1>
             
-            <div style={{ display: 'flex', gap: '50px', marginTop: '30px' }}>
+            {/* --- NUOVA SEZIONE: HEADER ADMIN CON LOGOUT --- */}
+            <div style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center', 
+                borderBottom: '3px solid #000', 
+                paddingBottom: '10px', 
+                marginBottom: '30px' 
+            }}>
+                <h1 style={{ margin: 0, textTransform: 'uppercase', letterSpacing: '-1px' }}>
+                    Dashboard Admin
+                </h1>
+                
+                <button 
+                    onClick={handleLogout}
+                    style={{ 
+                        padding: '10px 20px', 
+                        backgroundColor: '#000', 
+                        color: '#fff', 
+                        border: 'none', 
+                        fontWeight: 'bold', 
+                        cursor: 'pointer',
+                        fontSize: '0.8rem'
+                    }}
+                >
+                    LOGOUT 🔒
+                </button>
+            </div>
+
+            <div style={{ display: 'flex', gap: '50px' }}>
                 
                 {/* COLONNA SINISTRA: FORM */}
                 <div style={{ flex: 1, backgroundColor: '#f4f4f4', padding: '20px', border: '2px solid #000', height: 'fit-content' }}>
@@ -162,6 +199,18 @@ export default function Admin() {
                             <label style={labelStyle}>Stock Disponibile</label>
                             <input type="number" value={formData.stock} onChange={e => setFormData({...formData, stock: e.target.value})} required style={inputStyle} />
                             
+                            <label style={labelStyle}>Categoria</label>
+                            <select 
+                                value={formData.category} 
+                                onChange={e => setFormData({...formData, category: e.target.value})} 
+                                style={{...inputStyle, backgroundColor: '#fff'}}
+                            >
+                                <option value="Donna">Donna</option>
+                                <option value="Uomo">Uomo</option>
+                                <option value="Accessori">Accessori</option>
+                                <option value="Scarpe">Scarpe</option>
+                            </select>
+
                             <label style={labelStyle}>Taglie (es: S,M,L o 38,39,40)</label>
                             <input type="text" value={formData.sizes} onChange={e => setFormData({...formData, sizes: e.target.value})} placeholder="S,M,L..." style={inputStyle} />
                             

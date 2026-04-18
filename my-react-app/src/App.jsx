@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 
 // Import di tutti i componenti
 import Navbar from './components/navbar';
@@ -15,6 +15,7 @@ import CartDrawer from './components/CartDrawer';
 import LookSection from './components/LookSection';
 import CategoryGrid from './components/CategoryGrid';
 import ScrollToTop from './components/ScrollToTop';
+import Login from './pages/login';
 
 export default function App() {
     const [products, setProducts] = useState([]);
@@ -84,12 +85,23 @@ export default function App() {
 
             <Routes>
                 {/* TUTTE LE ROTTE RIPRISTINATE */}
-                <Route path="/lazy-admin" element={<Admin />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/admin" element={<Admin />} />
                 <Route path="/new" element={<CategoryPage products={products} onAddToCart={addToCart} onlyNew={true} />} />
                 <Route path="/category/:gender" element={<CategoryPage products={products} onAddToCart={addToCart} />} />
                 <Route path="/product/:id" element={<ProductDetail onAddToCart={addToCart} />} />
                 <Route path="/markets/:id" element={<MarketDetail />} />
+                <Route path="/admin" element={localStorage.getItem('isAdmin') === 'true' ? <Admin /> : <Navigate to="/login" />} />
 
+                <Route 
+                    path="/admin" 
+                    element={
+                    localStorage.getItem('isAdmin') === 'true' 
+                        ? <Admin /> 
+                        : <Navigate to="/login" />
+                    } 
+                />
+                
                 {/* HOME PAGE */}
                 <Route path="/" element={
                     <div>

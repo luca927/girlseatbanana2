@@ -17,7 +17,7 @@ const ProductDetail = ({ onAddToCart }) => {
 
   // --- LOGICA TAGLIE DAL DATABASE ---
   // Trasformiamo la stringa "S,M,L" in un array ['S', 'M', 'L']
-  const sizes = product.sizes ? product.sizes.split(',') : [];
+  const sizes = product.sizes ? product.sizes.split(',').map(s => s.trim()) : [];
   const hasSizes = sizes.length > 0;
 
   // --- LOGICA CATEGORIE PER IL TESTO ---
